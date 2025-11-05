@@ -1,8 +1,8 @@
 const Welcome = () => {
     return (
-        <div className="max-w-2xl text-center bg-white shadow-md rounded-lg p-10">
-            <h1 className="text-3xl font-extrabold text-gray-900 mb-4">Welcome to the Start-Up Colosseum</h1>
-            <p className="text-gray-700">Test your idea in the arena of innovation!</p>
+        <div className="bg-blue-500 text-white p-8 rounded-xl shadow-lg max-w-md mx-auto mt-10 transform hover:scale-105 transition-transform duration-200">
+            <h1 className="text-4xl font-bold mb-6 border-b pb-2">Welcome to the Start-Up Colosseum</h1>
+            <p className="text-xl">Test your idea in the arena of innovation!</p>
         </div>
     )
 }
