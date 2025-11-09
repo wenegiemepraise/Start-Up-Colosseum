@@ -2,11 +2,25 @@
 @import 'tailwindcss/components';
 @import 'tailwindcss/utilities';
 
+/* Custom Font */
+@font-face {
+  font-family: 'Monocraft-Black';
+  src: url("C:/Users/prais/OneDrive/Desktop/Start-Up-Colosseum/frontend/public/fonts/Monocraft-Black.otf") format('opentype');
+  font-weight: normal;
+  font-style: normal;
+}
+
 /* Small, simple app-level helpers */
 html, body, #root {
 	height: 100%;
 }
+
 body {
 	background-color: #f9fafb;  /* bg-gray-50 */
 	color: #111827;  /* text-gray-900 */
+}
+
+/* Apply Monocraft to all text by default */
+.font-monocraft {
+  font-family: 'Monocraft', monospace;
 }

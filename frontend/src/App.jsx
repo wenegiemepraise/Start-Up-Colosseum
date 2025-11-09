@@ -1,29 +1,36 @@
 import React from 'react';
+import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import Background from './images/Background.webp';
 import Welcome from './pages/Welcome';
+import LogInSignUp from './pages/LogInSignUp';
 
 const App = () => {
   return (
-    <div className="min-h-screen w-full relative">
-      {/* Background image with overlay */}
-      <div 
-        className="fixed inset-0 z-0"
-        style={{
-          backgroundImage: `url(${Background})`,
-          backgroundSize: 'cover',
-          backgroundPosition: 'center',
-          backgroundRepeat: 'no-repeat',
-        }}
-      >
-        {/* Dark overlay */}
-        <div className="absolute inset-0 bg-black/50"></div>
-      </div>
+    <BrowserRouter>
+      <div className="min-h-screen w-full relative">
+        {/* Background image with overlay */}
+        <div 
+          className="fixed inset-0 z-0"
+          style={{
+            backgroundImage: `url(${Background})`,
+            backgroundSize: 'cover',
+            backgroundPosition: 'center',
+            backgroundRepeat: 'no-repeat',
+          }}
+        >
+          {/* Dark overlay */}
+          <div className="absolute inset-0 bg-black/50"></div>
+        </div>
 
-      {/* Application content */}
-      <div className="relative z-10 min-h-screen">
-        <Welcome />
+        {/* Application content */}
+        <div className="relative z-10 min-h-screen">
+          <Routes>
+            <Route path="/" element={<Welcome />} />
+            <Route path="/LoginSignUp" element={<LogInSignUp />} />
+          </Routes>
+        </div>
       </div>
-    </div>
+    </BrowserRouter>
   );
 }
 
