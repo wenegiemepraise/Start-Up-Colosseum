@@ -10,7 +10,7 @@ const Welcome = () => {
                 <h1 className="text-4xl font-monocraft mb-6 border-b border-white/20 pb-2">
                     Welcome to the Start-Up Colosseum
                 </h1>
-                <p className="text-xl font-monocraft mb-8">
+                <p className="text-white/80 mb-8">
                     Test your idea in the arena of innovation!
                 </p>
                 <div className="flex justify-center">

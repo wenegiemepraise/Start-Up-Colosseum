@@ -7,8 +7,8 @@ const LogInSignUp = () => {
     return (
         <div className="flex items-center justify-center min-h-screen p-6">
             <div className="bg-black/30 backdrop-blur-sm text-white p-8 rounded-xl shadow-lg max-w-lg w-full">
-                <h2 className="text-2xl font-monocraft font-bold mb-2">Welcome back</h2>
-                <p className="text-sm text-white/80 mb-6 font-monocraft">Log in to your account or create a new one to join the arena.</p>
+                <h2 className="text-2xl font-monocraft font-bold mb-2">Begin your quest!</h2>
+                <p className="text-sm text-white/80 mb-6">Log in to your account or create a new one to join the arena.</p>
 
                 <div className="flex gap-4">
                     <div className="flex-1">
