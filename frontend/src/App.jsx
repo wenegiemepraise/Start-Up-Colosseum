@@ -3,6 +3,7 @@ import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import Background from './images/Background.webp';
 import Welcome from './pages/Welcome';
 import LogInSignUp from './pages/LogInSignUp';
+import Form from './pages/Form';
 
 const App = () => {
   return (
@@ -27,6 +28,7 @@ const App = () => {
           <Routes>
             <Route path="/" element={<Welcome />} />
             <Route path="/LoginSignUp" element={<LogInSignUp />} />
+            <Route path="/Form" element={<Form />} />
           </Routes>
         </div>
       </div>
