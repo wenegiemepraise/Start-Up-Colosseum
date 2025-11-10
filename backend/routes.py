@@ -1,10 +1,11 @@
 from flask import Blueprint, request, jsonify, session
-from flask_cors import CORS #To allow cross-origin requests from React frontend
+from flask_cors import CORS, cross_origin #To allow cross-origin requests from React frontend
 from models import db, User
 
 routes = Blueprint('routes', __name__)
 
-@routes.route('/signup', methods=['POST'])
+@routes.route('/signup', methods=['POST', 'OPTIONS'])
+@cross_origin(supports_credentials=True)
 def signup():
     data = request.get_json()
     username = data.get('username')
@@ -46,7 +47,8 @@ def signup():
         db.session.rollback()
         return jsonify({"message": f"Error creating user: {str(e)}"}), 500
 
-@routes.route('/login', methods=["POST"])
+@routes.route('/login', methods=["POST", "OPTIONS"])
+@cross_origin(supports_credentials=True)
 def login():
     try:
         data = request.get_json()

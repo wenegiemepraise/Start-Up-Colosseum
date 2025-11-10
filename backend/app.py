@@ -2,6 +2,7 @@ from flask import Flask
 from models import db
 from routes import init_app
 from dotenv import load_dotenv
+from flask_cors import CORS
 import os
 
 load_dotenv()
@@ -19,6 +20,11 @@ def create_app():
     app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
     app.config['SECRET_KEY'] = os.getenv('FLASK_SECRET', 'dev-secret')
     
+    # Configure CORS
+    app.config['CORS_HEADERS'] = 'Content-Type'
+    app.config['CORS_SUPPORTS_CREDENTIALS'] = True
+    app.config['CORS_ORIGINS'] = ['http://localhost:3000']
+    
     # Configure session
     app.config['SESSION_TYPE'] = 'filesystem'
     app.config['SESSION_COOKIE_HTTPONLY'] = True
@@ -26,7 +32,15 @@ def create_app():
     app.config['SESSION_COOKIE_SAMESITE'] = 'Lax'
 
     db.init_app(app)
-    init_app(app)  # registers routes + CORS
+    
+    # Initialize CORS before registering routes
+    CORS(app, 
+         resources={r"/*": {"origins": "http://localhost:3000"}},
+         supports_credentials=True,
+         allow_headers=["Content-Type"],
+         methods=["GET", "POST", "OPTIONS"])
+    
+    init_app(app)  # registers routes
 
     # create DB if missing (for sqlite)
     with app.app_context():
