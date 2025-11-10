@@ -1,9 +1,11 @@
-from flask import Blueprint, request, jsonify
+from flask import Blueprint, request, jsonify, session
+from flask_cors import CORS #To allow cross-origin requests from React frontend
+from models import db, User
 
 routes = Blueprint('routes', __name__)
 
-@routes.route('/register', methods=['POST'])
-def register():
+@routes.route('/signup', methods=['POST'])
+def signup():
     data = request.get_json()
     username = data.get('username')
     password = data.get('password')
@@ -11,31 +13,77 @@ def register():
     if not username or not password:
         return jsonify({"message": "Username and password are required."})
 
-    new_user = User(username=username)
-    new_user.set_password(password)
-    db.session.add(new_user)
-    db.session.commit()
-    return jsonify({"message": "User registered successfully!"})
+    try:
+        # Validate input
+        if not username or len(username.strip()) == 0:
+            print("Username is empty")
+            return jsonify({"message": "Username cannot be empty"}), 400
+        if not password or len(password.strip()) == 0:
+            print("Password is empty")
+            return jsonify({"message": "Password cannot be empty"}), 400
+
+        # Check if user already exists
+        existing_user = User.query.filter_by(username=username).first()
+        if existing_user:
+            print(f"User {username} already exists")
+            return jsonify({"message": "Username already taken"}), 400
+
+        new_user = User(username=username.strip())
+        new_user.set_password(password)
+        db.session.add(new_user)
+        db.session.commit()
+        
+        # Verify the user was actually saved
+        saved_user = User.query.filter_by(username=username).first()
+        if saved_user:
+            print(f"Successfully created user: {username}")
+            return jsonify({"message": "User registered successfully!"})
+        else:
+            print("User was not saved to database")
+            return jsonify({"message": "Failed to create user"}), 500
+    except Exception as e:
+        print(f"Error creating user: {str(e)}")
+        db.session.rollback()
+        return jsonify({"message": f"Error creating user: {str(e)}"}), 500
 
 @routes.route('/login', methods=["POST"])
 def login():
-    data = request.get_json()
-    username = data.get("username")
-    password = data.get("password")
+    try:
+        data = request.get_json()
+        username = data.get("username")
+        password = data.get("password")
 
-    if not username or not password:
-        return jsonify({"message": "Username and password are required."})
+        print(f"Login attempt for user: {username}")  # Debug log
 
-    user = User.query.filter_by(username=username).first()
-    if not user or not user.check_password(password):
-        return jsonify({"message": "Invalid username or password."})
+        if not username or not password:
+            return jsonify({"message": "Username and password are required."}), 400
 
-    session["user_id"] = user.id
-    session["username"] = user.username
+        user = User.query.filter_by(username=username).first()
+        if not user:
+            print(f"User not found: {username}")  # Debug log
+            return jsonify({"message": "Invalid username or password."}), 401
 
-    return jsonify({"message": f"Welcome back, {user.username}!"})
+        if not user.check_password(password):
+            print(f"Invalid password for user: {username}")  # Debug log
+            return jsonify({"message": "Invalid username or password."}), 401
+
+        # Store user info in session
+        session["user_id"] = user.id
+        session["username"] = user.username
+        print(f"Successful login for user: {username}")  # Debug log
+
+        return jsonify({
+            "message": f"Welcome back, {user.username}!",
+            "userId": user.id,
+            "username": user.username
+        }), 200
+
+    except Exception as e:
+        print(f"Login error: {str(e)}")  # Debug log
+        return jsonify({"message": "An error occurred during login."}), 500
     
 
 
 def init_app(app):
     app.register_blueprint(routes) 
+    CORS(app)  # Enable CORS for the app
