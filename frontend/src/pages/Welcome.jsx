@@ -7,7 +7,7 @@ const Welcome = () => {
     return (
         <div className="flex items-center justify-center min-h-screen p-6">
             <div className="bg-black/30 backdrop-blur-sm text-white p-8 rounded-xl shadow-lg max-w-md mx-auto">
-                <h1 className="text-4xl font-monocraft mb-6 border-b border-white/20 pb-2">
+                <h1 className="text-3xl font-monocraft mb-6 border-b border-white/20 pb-2">
                     Welcome to the Start-Up Colosseum
                 </h1>
                 <p className="text-white/80 mb-8">

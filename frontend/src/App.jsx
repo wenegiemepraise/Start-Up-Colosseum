@@ -1,4 +1,3 @@
-import React from 'react';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import Background from './images/Background.webp';
 import Welcome from './pages/Welcome';
