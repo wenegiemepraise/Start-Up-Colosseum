@@ -10,29 +10,14 @@ class Bot:
             base_url="https://openrouter.ai/api/v1",
             api_key=api_key,
         )
-        self.gamemode = self.getGameMode(gamemode)
-        self.difficulty = self.getDifficulty(difficulty)
+        self.gamemode = gamemode
+        self.difficulty = difficulty
         self.personality = self.getPersonality(self.gamemode, self.difficulty)
         self.verdict = verdict
         self.opponent = opponent
         self.responses = []
         self.advice = advice if advice is not None else []
-
-    def getGameMode(self, gamemode):
-        game_modes = {
-            1: "General Mode",
-            2: "Market Need",
-            3: "Target Audience Mode",
-            4: "Business Model Mode",
-            5: "Technology & Innovation Mode",
-            6: "Go-to-Market & Sales Mode",
-            7: "Legal & Regulatory Mode"
-        }
-        return game_modes.get(gamemode, "Unknown Mode")
-
-    def getDifficulty(self, difficulty):
-        difficulties = {1: "Easy", 2: "Medium", 3: "Hard"}
-        return difficulties.get(difficulty, "Unknown Difficulty")
+        self.refutes = []
 
     def getPersonality(self, gamemode, difficulty):
         personalities = {

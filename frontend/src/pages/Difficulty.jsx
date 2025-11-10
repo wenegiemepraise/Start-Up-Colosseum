@@ -1,11 +1,29 @@
 import { useNavigate } from "react-router-dom";
 import { useState } from "react";
 import Button from "../components/Button";
+import axios from "axios";
 
 const Difficulty = () => {
     const navigate = useNavigate();
     const  [difficulty, setDifficulty] = useState('');
-    
+    const handleSubmit = async () => {
+        try {
+            const respone = await axios.post('http://localhost:5000/difficulty',
+            {difficulty},
+            {
+                withCredentials: true,
+                headers: {
+                    'Content-Type': 'application/json',
+                }
+            });
+            if (respone.data && respone.data.message && respone.data.message.includes('"Difficulty set successfully."')) {
+                navigate('/Modes');
+            }
+        } catch (error) {
+            console.error("Error submitting difficulty:", error);
+        }
+    };
+
     return (
         <div className="flex items-center justify-center min-h-screen p-6">
             <div className="bg-black/30 backdrop-blur-sm text-white p-8 rounded-xl shadow-lg max-w-lg w-full">
@@ -17,7 +35,8 @@ const Difficulty = () => {
                         <Button
                             label="Easy"
                             actionType="navigate"
-                            params={{ to: '/Form?type=login' }}
+                            params={{ to: '/Modes' }}
+                            value={difficulty}
                             onClick = {() => setDifficulty('easy')}
                             onAction={(type, params) => navigate(params.to)}    
                         />
@@ -27,6 +46,7 @@ const Difficulty = () => {
                             label="Medium"
                             actionType="navigate"
                             params={{ to: '/Form?type=signup' }}
+                            value={difficulty}
                             onClick = {() => setDifficulty('medium')}
                             onAction={(type, params) => navigate(params.to)}
                         />
@@ -36,6 +56,7 @@ const Difficulty = () => {
                             label="Hard"
                             actionType="navigate"
                             params={{ to: '/Form?type=signup' }}
+                            value={difficulty}
                             onClick = {() => setDifficulty('hard')}
                             onAction={(type, params) => navigate(params.to)}
                         />

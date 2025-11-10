@@ -4,6 +4,7 @@ import Welcome from './pages/Welcome';
 import LogInSignUp from './pages/LogInSignUp';
 import Form from './pages/Form';
 import Difficulty from './pages/Difficulty';
+import Modes from './pages/Modes';
 
 const App = () => {
   return (
@@ -30,6 +31,7 @@ const App = () => {
             <Route path="/LoginSignUp" element={<LogInSignUp />} />
             <Route path="/Form" element={<Form />} />
             <Route path="/Difficulty" element={<Difficulty />} />
+            <Route path="/Modes" element={<Modes />} />
           </Routes>
         </div>
       </div>

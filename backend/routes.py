@@ -83,7 +83,19 @@ def login():
     except Exception as e:
         print(f"Login error: {str(e)}")  # Debug log
         return jsonify({"message": "An error occurred during login."}), 500
-    
+
+
+@routes.route('/difficulty', methods=["POST", "OPTIONS"])
+@cross_origin(supports_credentials=True)
+def difficulty():
+    try:
+        data = request.get_json()
+        difficulty = data.get("difficulty")
+        session["difficulty"] = difficulty
+        return jsonify({"message": "Difficulty set successfully."}), 200
+    except Exception as e:
+        print(f"Error setting difficulty: {str(e)}")
+        return jsonify({"message": "An error occurred while setting difficulty."}), 500
 
 
 def init_app(app):
