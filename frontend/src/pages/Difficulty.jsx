@@ -37,14 +37,14 @@ const Difficulty = () => {
         </p>
 
         <div className="flex gap-4">
-          {['Easy', 'Medium', 'Hard'].map((level) => (
-            <div key={level} className="flex-1">
+          {['Easy', 'Medium', 'Hard'].map((difficulty) => (
+            <div key={difficulty} className="flex-1">
               <Button
-                label={level}
+                label={difficulty}
                 actionType="button"
                 onAction={() => {
-                  setDifficulty(level);
-                  handleSubmit(level);
+                  setDifficulty(difficulty);
+                  handleSubmit(difficulty);
                 }}
               />
             </div>
