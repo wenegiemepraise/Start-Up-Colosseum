@@ -11,22 +11,16 @@ const LogInSignUp = () => {
                 <p className="text-sm text-white/80 mb-6">Log in to your account or create a new one to join the arena.</p>
 
                 <div className="flex gap-4">
-                    <div className="flex-1">
-                        <Button
-                            label="Log In"
+                    {['Log In', 'Sign Up'].map((action) => (
+                        <div key={action} className="flex-1">
+                            <Button
+                            label={action}
                             actionType="navigate"
-                            params={{ to: '/Form?type=login' }}
+                            params={{ to: `/Form?type=${action.toLowerCase().replace(' ', '')}` }}
                             onAction={(type, params) => navigate(params.to)}
                         />
-                    </div>
-                    <div className="flex-1">
-                        <Button
-                            label="Sign Up"
-                            actionType="navigate"
-                            params={{ to: '/Form?type=signup' }}
-                            onAction={(type, params) => navigate(params.to)}
-                        />
-                    </div>
+                        </div>
+                    ))}
                 </div>
             </div>
         </div>
