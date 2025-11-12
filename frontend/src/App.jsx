@@ -5,6 +5,7 @@ import LogInSignUp from './pages/LogInSignUp';
 import Form from './pages/Form';
 import Difficulty from './pages/Difficulty';
 import Modes from './pages/Modes';
+import Idea from './pages/Idea';
 import Arena from './pages/Arena';
 
 const App = () => {
@@ -33,6 +34,7 @@ const App = () => {
             <Route path="/Form" element={<Form />} />
             <Route path="/Difficulty" element={<Difficulty />} />
             <Route path="/Modes" element={<Modes />} />
+            <Route path="/Idea" element={<Idea />} />
             <Route path="/Arena" element={<Arena />} />
           </Routes>
         </div>

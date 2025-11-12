@@ -19,7 +19,7 @@ const Modes = () => {
       );
 
       if (response.data?.message?.includes("successfully")) {
-        navigate("/Arena"); // or wherever you want to go next
+        navigate("/Idea"); 
       } else {
         console.warn("Unexpected response:", response.data);
       }
@@ -35,8 +35,6 @@ const Modes = () => {
         <p className="text-sm text-white/80 mb-6 text-center">
           Select a game mode to do battle in.
         </p>
-
-        {/* Stack vertically */}
         <div className="flex flex-col items-center gap-4 w-full">
           {[
             "General Mode",

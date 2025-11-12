@@ -36,7 +36,7 @@ class Bot:
             "Hard": "Be relentless and skeptical, simulate investor-level scrutiny."
         }
 
-        response_limits = {  # you can tweak these anytime
+        response_limits = {  
             "Easy": 300,
             "Medium": 500,
             "Hard": 700
@@ -52,7 +52,6 @@ class Bot:
     def interact_with_user(self, user_input):
         """Interact with the user based on current gamemode, personality, and difficulty."""
         try:
-            # Build the system message dynamically from bot configuration
             system_content = (
                 f"{self.personality['role']} "
                 f"Tone: {self.personality['tone']} "

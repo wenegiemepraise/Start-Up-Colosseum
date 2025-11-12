@@ -97,6 +97,17 @@ def difficulty():
         print(f"Error setting difficulty: {str(e)}")
         return jsonify({"message": "An error occurred while setting difficulty."}), 500
 
+@routes.route('/mode', methods=["POST", "OPTIONS"])
+@cross_origin(supports_credentials=True)
+def mode():
+    try:
+        data = request.get_json()
+        mode = data.get("mode")
+        session["mode"] = mode
+        return jsonify({"message": "Mode set successfully."}), 200
+    except Exception as e:
+        print(f"Error setting mode: {str(e)}")
+        return jsonify({"message": "An error occurred while setting mode."}), 500
 
 def init_app(app):
     app.register_blueprint(routes) 
