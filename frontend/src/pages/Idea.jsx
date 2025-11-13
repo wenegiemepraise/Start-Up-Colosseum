@@ -2,11 +2,14 @@ import { useNavigate } from "react-router-dom";
 import { useEffect, useState} from "react";
 import axios from "axios";
 import Button from "../components/Button";
+import ScrollReveal from "scrollreveal";
+
 const Idea = () => {
     const navigate = useNavigate();
     const [ideaName, setIdeaName] = useState('');
     const [idea, setIdea] = useState('')
     const [hasIdea, setHasIdea] = useState(false);
+    const [loading, setLoading] = useState(true);
 
     // Fetch existing idea
     useEffect(() => {
@@ -25,8 +28,23 @@ const Idea = () => {
                 }
             } catch (error) {
                 console.error("Error checking idea:", error);
+            } finally {
+                setLoading(false);
             }
         };
+        const revealDots = () => {
+            ScrollReveal().reveal(".dot", {
+            duration: 600,
+            interval: 200,
+            reset: true,         // Replays animation when element re-enters viewport
+            opacity: 0,
+            scale: 0.9,
+            easing: "ease-in-out",
+            origin: "bottom",
+            distance: "10px",
+            });
+        };
+        revealDots();
         checkIdea();
     }, []);
 
@@ -51,6 +69,19 @@ const Idea = () => {
         }
     }
 
+    if (loading) {
+        return (
+            <div className="flex flex-col items-center justify-center min-h-screen p-6 text-white font-monocraft">
+            <div className="text-xl mb-4">Loading</div>
+            <div className="flex space-x-2">
+                <span className="dot text-3xl">.</span>
+                <span className="dot text-3xl">.</span>
+                <span className="dot text-3xl">.</span>
+            </div>
+            </div>
+        );
+}
+
     return (
     <div className="flex items-center justify-center min-h-screen p-6">
       <div className="bg-black/30 backdrop-blur-sm text-white p-8 rounded-xl shadow-lg max-w-lg w-full">
@@ -62,8 +93,9 @@ const Idea = () => {
             ? "Do you want to use your existing idea or start a new one?"
             : "Fill out the form below to submit your idea."}
         </p>
-
+        
         {/* If user already has an idea, ask what to do */}
+        
         {hasIdea ?  (
           <div className="flex flex-col gap-4">
             <Button
@@ -77,7 +109,7 @@ const Idea = () => {
               onAction={() => setHasIdea(false)}
             />
           </div>
-        ) : (
+        ) :  (
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
               <label className="block text-sm font-monocraft mb-2">
@@ -112,11 +144,11 @@ const Idea = () => {
             <div className="pt-4">
               <Button label="Submit Idea" actionType="submit" onAction={handleSubmit} />
             </div>
-          </form>
-        )}
+          </form> 
+        )} 
       </div>
     </div>
-  );
+  ); 
 };
 
 export default Idea;
