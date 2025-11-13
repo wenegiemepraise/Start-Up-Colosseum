@@ -4,6 +4,7 @@ from routes import init_app
 from dotenv import load_dotenv
 from flask_cors import CORS
 import os
+from flask_migrate import Migrate
 
 load_dotenv()
 
@@ -41,6 +42,7 @@ def create_app():
          methods=["GET", "POST", "OPTIONS"])
     
     init_app(app)  # registers routes
+    migrate = Migrate(app, db)
 
     # create DB if missing (for sqlite)
     with app.app_context():
