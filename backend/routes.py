@@ -34,6 +34,11 @@ def signup():
         db.session.add(new_user)
         db.session.commit()
         
+        #Add session info
+        session["user_id"] = new_user.id
+        session["user_name"] = username
+        session["idea_name"] = "" # No idea has been given yet
+       
         # Verify the user was actually saved
         saved_user = User.query.filter_by(username=username).first()
         if saved_user:
@@ -72,6 +77,7 @@ def login():
         # Store user info in session
         session["user_id"] = user.id
         session["username"] = user.username
+        session["idea_name"] = user.idea_name if user.idea_name else "" # Check if the user has an idea
         print(f"Successful login for user: {username}")  # Debug log
 
         return jsonify({
@@ -109,5 +115,53 @@ def mode():
         print(f"Error setting mode: {str(e)}")
         return jsonify({"message": "An error occurred while setting mode."}), 500
 
+@routes.route('/idea', methods=["GET", "POST", "OPTIONS"])
+@cross_origin(supports_credentials=True)
+def idea():
+    if request.method == "GET":
+        idea_name = session.get("idea_name")
+        if not idea_name:
+            return jsonify({"message": "No idea set yet."}), 200
+        else:
+            return jsonify({
+                "message": "User has idea set.",
+                "idea_name": session.get("idea_name"),
+                "idea": session.get("idea")
+            }), 200
+
+    elif request.method == "POST":
+        try:
+            data = request.get_json()
+            idea_name = (data.get("idea_name") or "").strip()
+            idea = (data.get("idea") or "").strip()
+
+            if not idea_name or not idea:
+                return jsonify({"message": "Idea name and idea content cannot be empty."}), 400
+
+            # Save to session for quick access
+            session["idea_name"] = idea_name
+            session["idea"] = idea
+
+            # 🔹 Save idea to the database for the logged-in user
+            user_id = session.get("user_id")   # depends on your auth system
+            if not user_id:
+                return jsonify({"message": "User not logged in."}), 401
+
+            user = User.query.get(user_id)
+            if not user:
+                return jsonify({"message": "User not found."}), 404
+
+            user.idea_name = idea_name
+            user.idea = idea
+            db.session.commit()
+
+            return jsonify({"message": "Idea set successfully."}), 200
+
+        except Exception as e:
+            print(f"Error setting idea: {str(e)}")
+            db.session.rollback()
+            return jsonify({"message": "An error occurred while setting idea."}), 500
+
 def init_app(app):
     app.register_blueprint(routes) 
+
