@@ -142,8 +142,8 @@ def idea():
             session["idea_name"] = idea_name
             session["idea"] = idea
 
-            # 🔹 Save idea to the database for the logged-in user
-            user_id = session.get("user_id")   # depends on your auth system
+            # Save idea to the database for the logged-in user
+            user_id = session.get("user_id")  
             if not user_id:
                 return jsonify({"message": "User not logged in."}), 401
 

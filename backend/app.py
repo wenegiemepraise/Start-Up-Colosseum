@@ -29,7 +29,7 @@ def create_app():
     # Configure session
     app.config['SESSION_TYPE'] = 'filesystem'
     app.config['SESSION_COOKIE_HTTPONLY'] = True
-    app.config['SESSION_COOKIE_SECURE'] = False  # Set to True in production with HTTPS
+    app.config['SESSION_COOKIE_SECURE'] = False  
     app.config['SESSION_COOKIE_SAMESITE'] = 'Lax'
 
     db.init_app(app)
@@ -42,7 +42,7 @@ def create_app():
          methods=["GET", "POST", "OPTIONS"])
     
     init_app(app)  # registers routes
-    migrate = Migrate(app, db)
+    migrate = Migrate(app, db) # Allow for the database to be updated wihtout terminating the database and building a new one.
 
     # create DB if missing (for sqlite)
     with app.app_context():
