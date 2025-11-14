@@ -49,6 +49,60 @@ class Bot:
             "response_limit": response_limits.get(difficulty, 400)
         }
 
+    def openingstatement(self, idea_name, idea):
+        """Generate the AI's opening statement for the debate."""
+        try:
+            # Build system content
+            system_content = (
+                f"{self.personality['role']}\n"
+                f"Tone: {self.personality['tone']}\n"
+                f"Guideline: {self.personality['response_rule']}\n"
+            )
+
+            # Construct messages for the opening statement
+            messages = [
+                {
+                    "role": "system",
+                    "content": (
+                        f"{system_content}"
+                        f"You are preparing an opening statement for a debate.\n"
+                        f"Gamemode: {self.gamemode}\n"
+                        f"Difficulty: {self.difficulty}\n"
+                        f"User's Idea Name: {idea_name}\n"
+                        f"User's Idea Description: {idea}\n"
+                        f"Give a strong, concise opening argument."
+                    )
+                },
+                {
+                    "role": "user",
+                    "content": (
+                        "Create the opening statement for the debate. Explain a risk, issue or opportunity that needs a response and gets the debate rolling."
+                        "Speak as the debating opponent."
+                    ),
+                }
+            ]
+
+            # API call
+            response = self.client.chat.completions.create(
+                model="meta-llama/llama-3.1-8b-instruct",
+                messages=messages,
+                max_tokens=int(self.personality["response_limit"]),
+                temperature=0.7
+            )
+
+            # Extract message safely
+            if hasattr(response, "choices") and response.choices:
+                message = response.choices[0].message.content.strip()
+                self.refutes.append(message)
+                return message
+            else:
+                return "Unexpected response format from the API."
+
+        except Exception as e:
+            print(f"Error generating opening statement: {e}")
+            return "Sorry, an unexpected issue occurred."
+
+
     def interact_with_user(self, user_input):
         """Interact with the user based on current gamemode, personality, and difficulty."""
         try:
@@ -86,7 +140,7 @@ class Bot:
             response = self.client.chat.completions.create(
                 model="meta-llama/llama-3.1-8b-instruct",
                 messages=messages,
-                max_tokens=int(self.personality["response_limit"] / 4),
+                max_tokens=int(self.personality["response_limit"]),
                 temperature=0.7
             )
 
