@@ -1,6 +1,7 @@
 from flask import Blueprint, request, jsonify, session
 from flask_cors import CORS, cross_origin #To allow cross-origin requests from React frontend
 from models import db, User
+from Bot import Bot
 
 routes = Blueprint('routes', __name__)
 
@@ -161,6 +162,57 @@ def idea():
             print(f"Error setting idea: {str(e)}")
             db.session.rollback()
             return jsonify({"message": "An error occurred while setting idea."}), 500
+
+@routes.route('/arena', methods=["GET", "POST", "OPTIONS"])
+@cross_origin(supports_credentials=True)
+def arena():
+    try:
+        # ---- SHARED DATA FROM SESSION ----
+        idea_name = session.get("idea_name")
+        idea = session.get("idea")
+        mode = session.get("mode")
+        difficulty = session.get("difficulty")
+
+        if not idea_name or not idea:
+            return jsonify({"message": "No idea found for user."}), 400
+
+        personality = getPersonality(mode, difficulty)
+
+        gladiator = Bot(
+            gamemode=mode,
+            difficulty=difficulty,
+            personality_type=personality
+        )
+-
+        if request.method == "GET":
+            opening_statement = gladiator.openingstatement(
+                idea_name=idea_name,
+                idea=idea
+            )
+
+            return jsonify({"message": opening_statement}), 200
+
+        if request.method == "POST":
+            data = request.get_json()
+            user_refute = data.get("refute")
+
+            if not user_refute:
+                return jsonify({"message": "Refute cannot be empty."}), 400
+
+            # Generate AI's counter-argument
+            ai_response = gladiator.interact_with_user(user_input=user_refute)
+
+            return jsonify({
+                "message": "Response generated.",
+                "ai_response": ai_response
+            }), 200
+
+        return jsonify({"message": "OK"}), 200
+
+    except Exception as e:
+        print(f"/arena error: {e}")
+        return jsonify({"message": "Server error occurred in arena."}), 500
+
 
 def init_app(app):
     app.register_blueprint(routes) 
