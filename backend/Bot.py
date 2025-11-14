@@ -18,7 +18,7 @@ class Bot:
         self.responses = []
         self.advice = advice if advice is not None else []
         self.refutes = []
-
+    
     def getPersonality(self, gamemode, difficulty):
         personalities = {
             "General Mode": "All-Round Gladiator — Be combative but constructive. Evaluate feasibility, market, tech reliability, and risk.",

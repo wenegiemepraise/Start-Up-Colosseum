@@ -167,7 +167,7 @@ def idea():
 @cross_origin(supports_credentials=True)
 def arena():
     try:
-        # ---- SHARED DATA FROM SESSION ----
+        print("SESSION DEBUG:", dict(session)) # Debug line to print session contents
         idea_name = session.get("idea_name")
         idea = session.get("idea")
         mode = session.get("mode")
@@ -176,14 +176,10 @@ def arena():
         if not idea_name or not idea:
             return jsonify({"message": "No idea found for user."}), 400
 
-        personality = getPersonality(mode, difficulty)
-
         gladiator = Bot(
             gamemode=mode,
             difficulty=difficulty,
-            personality_type=personality
         )
--
         if request.method == "GET":
             opening_statement = gladiator.openingstatement(
                 idea_name=idea_name,
