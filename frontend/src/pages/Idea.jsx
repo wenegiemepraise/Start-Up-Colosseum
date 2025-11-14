@@ -40,7 +40,7 @@ const Idea = () => {
             opacity: 0,
             scale: 0.9,
             easing: "ease-in-out",
-            origin: "bottom",
+            origin: "left",
             distance: "10px",
             });
         };
@@ -49,6 +49,7 @@ const Idea = () => {
     }, []);
 
     const handleSubmit = async (e) => {
+        if (e && e.preventDefault) e.preventDefault();
         try {
             const response = await axios.post(
                 "http://localhost:5000/idea",
@@ -67,7 +68,8 @@ const Idea = () => {
         } catch (error) {
             console.error("Error submitting idea:", error);
         }
-    }
+    };
+
 
     if (loading) {
         return (
@@ -142,7 +144,13 @@ const Idea = () => {
             </div>
 
             <div className="pt-4">
-              <Button label="Submit Idea" actionType="submit" onAction={handleSubmit} />
+              <Button
+                  label="Submit Idea"
+                  actionType="submit"
+                  type="button" // because you are handling submission manually
+                  onAction={(actionType, params, e) => handleSubmit(e)}
+              />
+
             </div>
           </form> 
         )} 
