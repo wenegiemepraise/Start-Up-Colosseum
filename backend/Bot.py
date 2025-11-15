@@ -163,3 +163,49 @@ class Bot:
             print(f"An unexpected error occurred: {e}")
             return "Sorry, an unexpected issue occurred."
 
+
+    def verdict(self, refutes, responses):
+        """Generate a verdict based on the debate."""
+        try:
+            system_content = (
+                f"{self.personality['role']} "
+                f"Tone: {self.personality['tone']} "
+                f"Guideline: {self.personality['response_rule']}"
+            )
+
+            messages = [
+                {
+                    "role": "system",
+                    "content": (
+                        f"{system_content}\n"
+                        f"Gamemode: {self.gamemode}\n"
+                        f"Difficulty: {self.difficulty}\n"
+                        f"Refutations: {refutes}\n"
+                        f"Responses: {responses}\n"
+                    )
+                },
+                {
+                    "role": "user",
+                    "content": (
+                        "Based on the refutations and responses, provide a final verdict on the debate. Also give constructive feedback to the user on how they performed and areas for improvement."
+                    )
+                }
+            ]
+
+            response = self.client.chat.completions.create(
+                model="meta-llama/llama-3.1-8b-instruct",
+                messages=messages,
+                max_tokens=int(self.personality["response_limit"]),
+                temperature=0.7
+            )
+
+            if hasattr(response, "choices") and response.choices:
+                message = response.choices[0].message.content.strip()
+                return message
+            else:
+                return "Unexpected response format from the API."
+
+        except Exception as e:
+            print(f"Error generating verdict: {e}")
+            return "Sorry, an unexpected issue occurred."
+

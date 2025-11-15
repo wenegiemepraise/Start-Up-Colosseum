@@ -208,6 +208,33 @@ def arena():
         print(f"/arena error: {e}")
         return jsonify({"message": "Server error occurred in arena."}), 500
 
+    
+@routes.route('/result', methods=["POST", "OPTIONS"])
+@cross_origin(supports_credentials=True)
+def result():
+    try:
+        data = request.get_json()
+        refutes = data.get("refutes")
+        responses = data.get("responses")
+        mode = session.get("mode")
+        difficulty = session.get("difficulty")
+
+        if not refutes or not responses:
+            return jsonify({"message": "Refutes and responses are required."}), 400
+
+        gladiator = Bot(
+            gamemode=mode,
+            difficulty=difficulty,
+        )
+
+        verdict = gladiator.verdict(refutes=refutes, responses=responses)
+
+        return jsonify(verdict), 200
+
+    except Exception as e:
+        print(f"/result error: {e}")
+        return jsonify({"message": "Server error occurred in result."}), 500
+
 
 def init_app(app):
     app.register_blueprint(routes) 
