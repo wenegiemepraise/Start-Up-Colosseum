@@ -84,7 +84,7 @@ class Bot:
 
             # API call
             response = self.client.chat.completions.create(
-                model="openai/gpt-5.1-chat",
+                model="openai/gpt-5.1-chat" or "deepseek/deepseek-chat-v3.1:free",
                 messages=messages,
                 max_tokens=int(self.personality["response_limit"]),
                 temperature=0.7
@@ -147,7 +147,7 @@ class Bot:
 
             # Make the API call
             response = self.client.chat.completions.create(
-                model="openai/gpt-5.1-chat",
+                model="openai/gpt-5.1-chat" or "deepseek/deepseek-chat-v3.1:free",
                 messages=messages,
                 max_tokens=int(self.personality["response_limit"]),
                 temperature=0.7
@@ -266,7 +266,7 @@ class Bot:
             ]
 
             response = self.client.chat.completions.create(
-                model="openai/gpt-5.1-chat",
+                model="openai/gpt-5.1-chat" or "deepseek/deepseek-chat-v3.1:free",
                 messages=messages,
                 max_tokens=int(self.personality["response_limit"]),
                 temperature=0.4
