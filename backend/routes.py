@@ -1,9 +1,57 @@
+import json
+from types import SimpleNamespace
 from flask import Blueprint, request, jsonify, session
 from flask_cors import CORS, cross_origin #To allow cross-origin requests from React frontend
-from models import db, User
+from models import db, User, Debate, DebateSession, DebateMessage
 from Bot import Bot
 
 routes = Blueprint('routes', __name__)
+
+
+def _start_new_session(user_id, mode, difficulty):
+    prev_id = session.get("debate_session_id")
+    if prev_id:
+        prev = DebateSession.query.get(prev_id)
+        if prev:
+            prev.active = False
+    debate_session = DebateSession(user_id=user_id, mode=mode, difficulty=difficulty)
+    db.session.add(debate_session)
+    db.session.commit()
+    session["debate_session_id"] = debate_session.id
+    return debate_session
+
+
+def _current_session():
+    session_id = session.get("debate_session_id")
+    if not session_id:
+        return None
+    return DebateSession.query.get(session_id)
+
+
+def _get_conversation_text(debate_session):
+    lines = []
+    messages = (
+        DebateMessage.query
+        .filter_by(debate_session_id=debate_session.id)
+        .order_by(DebateMessage.created_at)
+        .all()
+    )
+    for msg in messages:
+        lines.append(f"{msg.sender}: {msg.text}")
+    return lines
+
+
+def _append_message(debate_session, sender, text, round_number=None):
+    if not debate_session or not text:
+        return
+    message = DebateMessage(
+        debate_session_id=debate_session.id,
+        sender=sender,
+        text=text,
+        round_number=round_number
+    )
+    db.session.add(message)
+    db.session.commit()
 
 @routes.route('/signup', methods=['POST', 'OPTIONS'])
 @cross_origin(supports_credentials=True)
@@ -175,27 +223,54 @@ def arena():
         if not idea_name or not idea:
             return jsonify({"message": "No idea found for user."}), 400
 
+        # Initialize session storage for conversation if not already
+        if "ai_refutes" not in session:
+            session["ai_refutes"] = []
+        if "user_responses" not in session:
+            session["user_responses"] = []
+
         gladiator = Bot(
             gamemode=mode,
             difficulty=difficulty,
         )
+
         if request.method == "GET":
             opening_statement = gladiator.openingstatement(
                 idea_name=idea_name,
                 idea=idea
             )
+            # Store opening statement as first AI response
+            session["ai_refutes"].append(opening_statement)
+            session.modified = True
 
             return jsonify({"message": opening_statement}), 200
 
         if request.method == "POST":
             data = request.get_json()
             user_refute = data.get("refute")
+            round_number = data.get("round")
 
             if not user_refute:
                 return jsonify({"message": "Refute cannot be empty."}), 400
 
+            # Store user response
+            user_responses = session.get("user_responses")
+            user_responses.append(user_refute)
+            session["user_responses"] = user_responses
+
             # Generate AI's counter-argument
-            ai_response = gladiator.interact_with_user(user_input=user_refute)
+            ai_response = gladiator.interact_with_user(
+                user_input=user_refute,
+                round_number=round_number,
+                idea_name=idea_name,
+                idea=idea
+            )
+
+            # Store AI response
+            ai_refutes = session.get("ai_refutes")
+            ai_refutes.append(ai_response)
+            session["ai_refutes"] = ai_refutes
+            session.modified = True
 
             return jsonify({
                 "message": "Response generated.",
@@ -208,7 +283,6 @@ def arena():
         print(f"/arena error: {e}")
         return jsonify({"message": "Server error occurred in arena."}), 500
 
-    
 @routes.route('/result', methods=["POST", "OPTIONS"])
 @cross_origin(supports_credentials=True)
 def result():
@@ -226,16 +300,69 @@ def result():
             gamemode=mode,
             difficulty=difficulty,
         )
+        ai_refutes = session.get("ai_refutes", [])
+        user_responses = session.get("user_responses", [])
 
-        verdict = gladiator.verdict(refutes=refutes, responses=responses)
+        verdict = gladiator.verdict(refutes=ai_refutes, responses=user_responses)
+        result_value = verdict.get("result", "draw")
+        feedback_value = verdict.get("feedback", "")
 
-        return jsonify(verdict), 200
+        user_id = session.get("user_id")
+        if user_id:
+            conversation_lines = []
+            max_entries = max(len(ai_refutes), len(user_responses))
+            for idx in range(max_entries):
+                if idx < len(ai_refutes):
+                    conversation_lines.append(f"Gladiator: {ai_refutes[idx]}")
+                if idx < len(user_responses):
+                    conversation_lines.append(f"User: {user_responses[idx]}")
+
+            debate = Debate(
+                user_id=user_id,
+                gamemode=mode or "General Mode",
+                difficulty=difficulty or "Medium",
+                full_conversation="\n".join(conversation_lines),
+                result=result_value,
+                feedback=feedback_value
+            )
+            db.session.add(debate)
+            db.session.commit()
+
+        return jsonify({
+            "result": result_value,
+            "feedback": feedback_value
+        }), 200
 
     except Exception as e:
         print(f"/result error: {e}")
         return jsonify({"message": "Server error occurred in result."}), 500
 
 
+@routes.route('/result/latest', methods=["GET", "OPTIONS"])
+@cross_origin(supports_credentials=True)
+def latest_result():
+    user_id = session.get("user_id")
+    if not user_id:
+        return jsonify({"message": "User not logged in."}), 401
+
+    debate = (
+        Debate.query
+        .filter_by(user_id=user_id)
+        .order_by(Debate.created_at.desc())
+        .first()
+    )
+
+    if not debate:
+        return jsonify({"message": "No debates recorded yet."}), 404
+
+    return jsonify({
+        "result": debate.result or "draw",
+        "feedback": debate.feedback or "",
+        "raw": debate.full_conversation or ""
+    }), 200
+
+
+
 def init_app(app):
-    app.register_blueprint(routes) 
+    app.register_blueprint(routes)
 

@@ -5,7 +5,7 @@ load_dotenv()
 
 class Bot:
     def __init__(self, gamemode, difficulty, opponent=None, advice=None, verdict=False):
-        api_key = os.getenv("OPENROUTER_API_KEY")
+        api_key = os.getenv("PRODUCTION_KEY") or os.getenv("OPENROUTER_API_KEY")
         self.client = OpenAI(
             base_url="https://openrouter.ai/api/v1",
             api_key=api_key,
@@ -13,7 +13,7 @@ class Bot:
         self.gamemode = gamemode
         self.difficulty = difficulty
         self.personality = self.getPersonality(self.gamemode, self.difficulty)
-        self.verdict = verdict
+        self.verdict_given = verdict
         self.opponent = opponent
         self.responses = []
         self.advice = advice if advice is not None else []
@@ -84,7 +84,7 @@ class Bot:
 
             # API call
             response = self.client.chat.completions.create(
-                model="meta-llama/llama-3.1-8b-instruct",
+                model="openai/gpt-5.1-chat",
                 messages=messages,
                 max_tokens=int(self.personality["response_limit"]),
                 temperature=0.7
@@ -103,8 +103,8 @@ class Bot:
             return "Sorry, an unexpected issue occurred."
 
 
-    def interact_with_user(self, user_input):
-        """Interact with the user based on current gamemode, personality, and difficulty."""
+    def interact_with_user(self, user_input, round_number=None, total_rounds=None, idea_name=None, idea=None):
+        """Interact with the user based on current gamemode, personality, difficulty, and round context."""
         try:
             system_content = (
                 f"{self.personality['role']} "
@@ -116,6 +116,11 @@ class Bot:
             previous_refutes = getattr(self, "refutes", [])
             previous_responses = getattr(self.opponent, "responses", [])
 
+            # Add round context if provided
+            round_info = ""
+            if round_number is not None and total_rounds is not None:
+                round_info = f"\nCurrent Round: {round_number} / {total_rounds}\n"
+
             # Construct messages for the chat model
             messages = [
                 {
@@ -124,13 +129,17 @@ class Bot:
                         f"{system_content}\n"
                         f"Gamemode: {self.gamemode}\n"
                         f"Difficulty: {self.difficulty}\n"
-                        f"Previous Refutations: {previous_refutes}"
+                        f"Previous Refutations: {previous_refutes}\n"
+                        f"Previous User Responses: {previous_responses}"
+                        f"{round_info}"
+                        f"Instructions: Remain focused on the debate and structure your argument accordingly.\n"
+                        f"User's Idea Name: {idea_name}\n"
+                        f"User's Idea Description: {idea}"
                     )
                 },
                 {
                     "role": "user",
                     "content": (
-                        f"Previous Responses: {previous_responses}\n"
                         f"Newest User Input: {user_input}"
                     )
                 }
@@ -138,7 +147,7 @@ class Bot:
 
             # Make the API call
             response = self.client.chat.completions.create(
-                model="meta-llama/llama-3.1-8b-instruct",
+                model="openai/gpt-5.1-chat",
                 messages=messages,
                 max_tokens=int(self.personality["response_limit"]),
                 temperature=0.7
@@ -162,10 +171,67 @@ class Bot:
         except Exception as e:
             print(f"An unexpected error occurred: {e}")
             return "Sorry, an unexpected issue occurred."
+    
 
 
-    def verdict(self, refutes, responses):
-        """Generate a verdict based on the debate."""
+    def _parse_verdict_text(self, raw_text: str):
+        result_value = "draw"
+        feedback_lines = []
+        capture_feedback = False
+
+        for line in raw_text.splitlines():
+            stripped = line.strip()
+            upper = stripped.upper()
+
+            if upper.startswith("RESULT:"):
+                candidate = stripped.split(":", 1)[1].strip().lower()
+                if "win" in candidate:
+                    result_value = "win"
+                elif "loss" in candidate or "lose" in candidate:
+                    result_value = "loss"
+                elif "draw" in candidate:
+                    result_value = "draw"
+            elif upper.startswith("FEEDBACK:"):
+                capture_feedback = True
+                part = stripped.split(":", 1)[1].strip()
+                if part:
+                    feedback_lines.append(part)
+            elif capture_feedback and stripped:
+                feedback_lines.append(stripped)
+
+        if not feedback_lines and raw_text:
+            feedback_lines = [raw_text]
+
+        return result_value, " ".join(feedback_lines)
+
+    def _confirm_result(self, raw_text: str) -> str | None:
+        prompt = (
+            "Review the following verdict text and respond with exactly one word: win, loss, or draw.\n"
+            "Do not provide any other text.\n"
+            f"Verdict text:\n{raw_text}"
+        )
+        try:
+            response = self.client.chat.completions.create(
+                model="openai/gpt-5.1-chat",
+                messages=[
+                    {"role": "system", "content": "You are a verifier."},
+                    {"role": "user", "content": prompt}
+                ],
+                max_tokens=16,
+                temperature=0.0
+            )
+
+            if hasattr(response, "choices") and response.choices:
+                answer = response.choices[0].message.content.strip().lower()
+                for token in ("win", "loss", "draw"):
+                    if token in answer:
+                        return token
+        except Exception as e:
+            print(f"Error confirming verdict: {e}")
+        return None
+
+    def verdict(self, refutes, responses, idea_name=None, idea=None):
+        """Generate a human-readable verdict report."""
         try:
             system_content = (
                 f"{self.personality['role']} "
@@ -180,32 +246,56 @@ class Bot:
                         f"{system_content}\n"
                         f"Gamemode: {self.gamemode}\n"
                         f"Difficulty: {self.difficulty}\n"
+                        f"User's Idea Name: {idea_name}\n"
+                        f"User's Idea Description: {idea}\n"
                         f"Refutations: {refutes}\n"
-                        f"Responses: {responses}\n"
+                        f"Responses: {responses}\n\n"
+                        "Your job is to determine who won the debate.\n"
+                        "Format your answer exactly like this:\n"
+                        "RESULT: <win|loss|draw>\n"
+                        "FEEDBACK: <detailed constructive feedback>\n"
+                        "You can add extra sentences after FEEDBACK if needed.\n"
                     )
                 },
                 {
                     "role": "user",
                     "content": (
-                        "Based on the refutations and responses, provide a final verdict on the debate. Also give constructive feedback to the user on how they performed and areas for improvement."
+                        "Evaluate the debate betweem the gladiator and user and return the structured verdict now. Refuations are the gladiator's points, responses are the user's replies."
                     )
                 }
             ]
 
             response = self.client.chat.completions.create(
-                model="meta-llama/llama-3.1-8b-instruct",
+                model="openai/gpt-5.1-chat",
                 messages=messages,
                 max_tokens=int(self.personality["response_limit"]),
-                temperature=0.7
+                temperature=0.4
             )
 
             if hasattr(response, "choices") and response.choices:
-                message = response.choices[0].message.content.strip()
-                return message
-            else:
-                return "Unexpected response format from the API."
+                raw = response.choices[0].message.content.strip()
+                result_value, feedback_value = self._parse_verdict_text(raw)
+                confirm_value = self._confirm_result(raw)
+                if confirm_value:
+                    result_value = confirm_value
+                return {
+                    "result": result_value,
+                    "feedback": feedback_value,
+                    "raw": raw,
+                }
+
+            return {
+                "result": "draw",
+                "feedback": "Unexpected API format.",
+                "raw": ""
+            }
 
         except Exception as e:
             print(f"Error generating verdict: {e}")
-            return "Sorry, an unexpected issue occurred."
+            return {
+                "result": "draw",
+                "feedback": "An error occurred while generating the verdict.",
+                "raw": ""
+            }
+
 
