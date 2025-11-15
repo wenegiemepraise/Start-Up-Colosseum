@@ -5,6 +5,7 @@ import Button from "../components/Button";
 
 const Result = () => {
   const navigate = useNavigate();
+  const [loading, setLoading] = useState(true);
   const [resultData, setResultData] = useState({
     result: "draw",
     feedback: "No feedback provided.",
@@ -24,7 +25,7 @@ const Result = () => {
         console.warn("Unable to load saved result", error);
       }
     };
-    fetchResult();
+    fetchResult().finally(() => setLoading(false));
   }, []);
 
   const { result, feedback } = resultData;
@@ -40,6 +41,15 @@ const Result = () => {
   // Result title
   const resultTitle =
     result === "win" ? "Victory!" : result === "loss" ? "Defeat..." : "Draw";
+
+
+  if (loading) {
+    return (
+      <div className="flex flex-col items-center justify-center min-h-screen p-6 text-white font-monocraft">
+        <div className="text-xl mb-4">Loading...</div>
+      </div>
+    );
+  }
 
   return (
     <div className="flex flex-col items-center justify-center min-h-screen p-6 text-white font-monocraft">

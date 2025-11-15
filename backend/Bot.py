@@ -84,7 +84,7 @@ class Bot:
 
             # API call
             response = self.client.chat.completions.create(
-                model="openai/gpt-5.1-chat" or "deepseek/deepseek-chat-v3.1:free",
+                model="openai/gpt-5.1-chat" or "deepseek/deepseek-chat-v3.1:free", # Use free LLM if production key runs out of credits
                 messages=messages,
                 max_tokens=int(self.personality["response_limit"]),
                 temperature=0.7
