@@ -5,7 +5,7 @@
 /* Custom Font */
 @font-face {
   font-family: 'Monocraft-Black';
-  src: url("C:/Users/prais/OneDrive/Desktop/Start-Up-Colosseum/frontend/public/fonts/Monocraft-Black.otf") format('opentype');
+  src: url("../public/fonts/Monocraft-Black.otf") format('opentype');
   font-weight: normal;
   font-style: normal;
 }
