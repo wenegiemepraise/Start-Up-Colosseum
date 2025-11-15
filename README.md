@@ -28,8 +28,8 @@ Start-Up Gladiator is an AI-powered debate simulator where entrepreneurs “ente
 4. Create a `.env` file (not committed) with the following values:
 	```ini
 	FLASK_SECRET=<any-strong-secret>
-	OPENROUTER_API_KEY=<your OpenRouter key>
-	DATABASE_URL=sqlite:///instance/app.db  # optional override
+	OPENROUTER_API_KEY=<your OpenRouter key using free LLM>
+	PRODUCTION_KEY=<OpenRouter key with money>
 	```
 5. Ensure the `instance/` directory exists (Flask already creates it) and that `fonts/Monocraft` is copied in the frontend when building.
 6. Run the app:
