@@ -65,7 +65,12 @@ const Arena = () => {
   // Auto-redirect after 5 rounds
   useEffect(() => {
     if (round >= 5) {
-      navigate("/results");
+      navigate("/result", {
+        state: {
+          result: verdict.result,
+          feedback: verdict.feedback,
+        },
+       });
     }
   }, [round, navigate]);
 
