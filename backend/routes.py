@@ -167,7 +167,6 @@ def idea():
 @cross_origin(supports_credentials=True)
 def arena():
     try:
-        print("SESSION DEBUG:", dict(session)) # Debug line to print session contents
         idea_name = session.get("idea_name")
         idea = session.get("idea")
         mode = session.get("mode")
