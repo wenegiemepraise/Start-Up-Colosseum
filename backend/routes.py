@@ -361,6 +361,11 @@ def latest_result():
         "raw": debate.full_conversation or ""
     }), 200
 
+@routes.route('/logout', methods=["POST", "OPTIONS"])
+@cross_origin(supports_credentials=True)
+def logout():
+    session.clear()
+    return jsonify({"message": "Logged out successfully."}), 200
 
 
 def init_app(app):
