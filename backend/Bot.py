@@ -83,20 +83,18 @@ class Bot:
             ]
 
             # API call
-            response = self.client.chat.completions.create(
-                model="openai/gpt-5.1-chat" or "deepseek/deepseek-chat-v3.1:free", # Use free LLM if production key runs out of credits
-                messages=messages,
+            message = self._chat_completion(
+                messages,
                 max_tokens=int(self.personality["response_limit"]),
-                temperature=0.7
+                temperature=0.7,
+                stop=["\nUser:", "\nGladiator:", "\n\n"],
+                frequency_penalty=0.4,
+                presence_penalty=0.2
             )
-
-            # Extract message safely
-            if hasattr(response, "choices") and response.choices:
-                message = response.choices[0].message.content.strip()
+            if message:
                 self.refutes.append(message)
                 return message
-            else:
-                return "Unexpected response format from the API."
+            return "Unexpected response format from the API."
 
         except Exception as e:
             print(f"Error generating opening statement: {e}")
@@ -146,20 +144,18 @@ class Bot:
             ]
 
             # Make the API call
-            response = self.client.chat.completions.create(
-                model="openai/gpt-5.1-chat" or "deepseek/deepseek-chat-v3.1:free",
-                messages=messages,
+            message = self._chat_completion(
+                messages,
                 max_tokens=int(self.personality["response_limit"]),
-                temperature=0.7
+                temperature=0.7,
+                stop=["\nUser:", "\nGladiator:", "\n\n"],
+                frequency_penalty=0.4,
+                presence_penalty=0.2
             )
-
-            # Extract the content from the API response
-            if hasattr(response, "choices") and response.choices:
-                message = response.choices[0].message.content.strip()
+            if message:
                 self.refutes.append(message)
                 return message
-            else:
-                return "Unexpected response format from the API."
+            return "Unexpected response format from the API."
 
         except requests.exceptions.HTTPError as http_err:
             error_response = http_err.response.json()
@@ -265,15 +261,15 @@ class Bot:
                 }
             ]
 
-            response = self.client.chat.completions.create(
-                model="openai/gpt-5.1-chat" or "deepseek/deepseek-chat-v3.1:free",
-                messages=messages,
+            raw = self._chat_completion(
+                messages,
                 max_tokens=int(self.personality["response_limit"]),
-                temperature=0.4
+                temperature=0.4,
+                stop=["\nRESULT:", "\nFEEDBACK:", "\n\n"],
+                frequency_penalty=0.5,
+                presence_penalty=0.3
             )
-
-            if hasattr(response, "choices") and response.choices:
-                raw = response.choices[0].message.content.strip()
+            if raw:
                 result_value, feedback_value = self._parse_verdict_text(raw)
                 confirm_value = self._confirm_result(raw)
                 if confirm_value:
@@ -297,5 +293,22 @@ class Bot:
                 "feedback": "An error occurred while generating the verdict.",
                 "raw": ""
             }
+
+    def _chat_completion(self, messages, max_tokens, temperature, stop=None, frequency_penalty=0.0, presence_penalty=0.0):
+        try:
+            response = self.client.chat.completions.create(
+                model="openai/gpt-5.1-chat",
+                messages=messages,
+                max_tokens=max_tokens,
+                temperature=temperature,
+                stop=stop,
+                frequency_penalty=frequency_penalty,
+                presence_penalty=presence_penalty,
+            )
+            if hasattr(response, "choices") and response.choices:
+                return response.choices[0].message.content.strip()
+        except Exception as e:
+            print(f"OpenRouter request failed: {e}")
+        return ""
 
 
