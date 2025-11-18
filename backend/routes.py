@@ -361,6 +361,58 @@ def latest_result():
         "raw": debate.full_conversation or ""
     }), 200
 
+
+@routes.route('/debates', methods=["GET", "OPTIONS"])
+@cross_origin(supports_credentials=True)
+def list_debates():
+    user_id = session.get("user_id")
+    if not user_id:
+        return jsonify({"message": "User not logged in."}), 401
+
+    user_debates = (
+        Debate.query
+        .filter_by(user_id=user_id)
+        .order_by(Debate.created_at.desc())
+        .all()
+    )
+
+    return jsonify({
+        "debates": [
+            {
+                "id": debate.id,
+                "created_at": debate.created_at.isoformat(),
+                "gamemode": debate.gamemode,
+                "difficulty": debate.difficulty,
+                "result": debate.result,
+                "feedback": debate.feedback,
+                "snippet": (debate.full_conversation or "")[:400]
+            }
+            for debate in user_debates
+        ]
+    }), 200
+
+
+@routes.route('/debates/<int:debate_id>', methods=["GET", "OPTIONS"])
+@cross_origin(supports_credentials=True)
+def get_debate(debate_id):
+    user_id = session.get("user_id")
+    if not user_id:
+        return jsonify({"message": "User not logged in."}), 401
+
+    debate = Debate.query.filter_by(id=debate_id, user_id=user_id).first()
+    if not debate:
+        return jsonify({"message": "Debate not found."}), 404
+
+    return jsonify({
+        "id": debate.id,
+        "created_at": debate.created_at.isoformat(),
+        "gamemode": debate.gamemode,
+        "difficulty": debate.difficulty,
+        "result": debate.result,
+        "feedback": debate.feedback,
+        "full_conversation": debate.full_conversation or "",
+    }), 200
+
 @routes.route('/logout', methods=["POST", "OPTIONS"])
 @cross_origin(supports_credentials=True)
 def logout():
