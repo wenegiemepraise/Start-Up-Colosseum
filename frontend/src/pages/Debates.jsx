@@ -55,7 +55,10 @@ const Debates = () => {
                             </div>
                             <p className="text-sm font-semibold">Difficulty: {debate.difficulty || "Medium"}</p>
                             <p className="text-sm leading-relaxed text-white/100">{debate.feedback || "No feedback captured."}</p>
-                            <div className="text-xs text-white/50 bg-white/5 rounded-lg p-3 whitespace-pre-wrap">
+                            <div
+                                className="text-xs text-white/50 bg-white/5 rounded-lg p-3 whitespace-pre-wrap cursor-pointer hover:bg-white/10 transition"
+                                onClick={() => navigate(`/debate/${debate.id}`)}
+                            >
                                 {debate.snippet}
                             </div>
                         </div>

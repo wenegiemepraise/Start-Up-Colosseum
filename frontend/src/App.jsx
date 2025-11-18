@@ -10,6 +10,7 @@ import Arena from './pages/Arena';
 import Result from './pages/Result';
 import Profile from './pages/Profile';
 import Debates from './pages/Debates';
+import ViewDebate from './pages/ViewDebate';
 
 const App = () => {
   return (
@@ -42,6 +43,7 @@ const App = () => {
             <Route path="/Result" element={<Result />} />
             <Route path="/Profile" element={<Profile />} />
             <Route path="/Debates" element={<Debates />} />
+            <Route path="/debate/:debateId" element={<ViewDebate />} />
           </Routes>
         </div>
       </div>
