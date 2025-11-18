@@ -367,6 +367,24 @@ def logout():
     session.clear()
     return jsonify({"message": "Logged out successfully."}), 200
 
+@routes.route('/profile', methods=["GET", "OPTIONS"])
+@cross_origin(supports_credentials=True)
+def profile():
+    try:
+        username = session.get("username")
+        idea_name = session.get("idea_name")
+        idea = session.get("idea")
+
+        return jsonify({
+            "username": username,
+            "idea_name": idea_name,
+            "idea": idea
+        }), 200
+    except Exception as e:
+        print(f"An error has occured: {e}")
+        return jsonify({"message": f"An error has occured: {e}"}), 500
+
+
 
 def init_app(app):
     app.register_blueprint(routes)
