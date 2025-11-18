@@ -8,6 +8,7 @@ import Modes from './pages/Modes';
 import Idea from './pages/Idea';
 import Arena from './pages/Arena';
 import Result from './pages/Result';
+import Profile from './pages/Profile';
 
 const App = () => {
   return (
@@ -38,6 +39,7 @@ const App = () => {
             <Route path="/Idea" element={<Idea />} />
             <Route path="/Arena" element={<Arena />} />
             <Route path="/Result" element={<Result />} />
+            <Route path="/Profile" element={<Profile />} />
           </Routes>
         </div>
       </div>

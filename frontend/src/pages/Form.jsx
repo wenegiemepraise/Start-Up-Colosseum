@@ -34,9 +34,9 @@ const Form = () => {
                 }
             );
             if (!isLogin && response.data && response.data.message && response.data.message.includes('success')) {
-                navigate('/Difficulty');
+                navigate('/Profile');
             } else if (isLogin && response.data && response.data.message && response.data.message.includes('Welcome')) {
-                navigate('/Difficulty');
+                navigate('/Profile');
             } else if (response.data && response.data.message) {
                 setError(response.data.message);
             }
