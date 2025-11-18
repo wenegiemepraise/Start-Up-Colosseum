@@ -2,7 +2,7 @@ import { createContext, useContext, useEffect, useMemo, useRef, useState } from 
 
 const MusicContext = createContext({ isPlaying: false, toggleMusic: () => {} });
 
-const MUSIC_SRC = "../muscic/welcome.mp3";
+const MUSIC_SRC = "/music/welcome.mp3";
 
 export const MusicProvider = ({ children }) => {
   const [isPlaying, setIsPlaying] = useState(() => {

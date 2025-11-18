@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import Button from "../components/Button";
+import LogoutButton from "../components/LogoutButton";
 
 const Result = () => {
   const navigate = useNavigate();
@@ -53,12 +54,26 @@ const Result = () => {
 
   return (
     <div className="flex flex-col items-center justify-center min-h-screen p-6 text-white font-monocraft">
+      <div className="absolute top-4 right-4">
+        <LogoutButton />
+      </div>
+      <div className="absolute top-6 right-6">
+        <button
+          className="bg-white/10 text-white px-3 py-2 rounded-full border border-white/20 backdrop-blur"
+          onClick={() => {
+            axios.post("http://localhost:5000/logout", {}, { withCredentials: true });
+            navigate("/");
+          }}
+        >
+          Logout
+        </button>
+      </div>
       <h1 className={`text-4xl font-bold mb-4 ${resultColor}`}>{resultTitle}</h1>
-  <p className="text-lg whitespace-pre-wrap mb-8">{feedback}</p>
+      <p className="text-lg whitespace-pre-wrap mb-8">{feedback}</p>
 
       <div className="flex gap-4">
-        <Button label="Back to Home" onAction={() => navigate("/")} />
-        <Button label="Retry Debate" onAction={() => navigate("/Arena")} />
+        <Button label="Back to Home" onAction={() => navigate("/Profile")} />
+        <Button label="Retry Debate" onAction={() => navigate("/Difficulty")} />
         <Button label="Use a new Idea" onAction={() => navigate("/Idea")} />
       </div>
     </div>

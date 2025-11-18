@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import Button from "../components/Button";
+import LogoutButton from "../components/LogoutButton";
 import axios from "axios";
 
 const Profile = () => {
@@ -31,11 +32,16 @@ const Profile = () => {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-6">
+    <div className="min-h-screen flex items-center justify-center p-6 relative">
+      <div className="absolute top-4 right-4">
+        <LogoutButton />
+      </div>
       <div className="bg-black/60 border border-white/10 rounded-3xl p-10 max-w-xl w-full text-white font-monocraft shadow-2xl space-y-6">
-        <div>
-          <h1 className="text-3xl font-bold mb-2">Your Profile</h1>
-          <p className="text-sm text-white/70">Check out your idea and previous debates in the colosseum!</p>
+        <div className="flex items-center justify-between">
+          <div>
+            <h1 className="text-3xl font-bold mb-2">Your Profile</h1>
+            <p className="text-sm text-white/70">Check out your idea and previous debates in the colosseum!</p>
+          </div>
         </div>
 
         <div className="space-y-4">

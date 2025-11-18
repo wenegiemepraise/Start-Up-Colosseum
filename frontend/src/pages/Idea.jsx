@@ -2,6 +2,7 @@ import { useNavigate } from "react-router-dom";
 import { useEffect, useState} from "react";
 import axios from "axios";
 import Button from "../components/Button";
+import LogoutButton from "../components/LogoutButton";
 import ScrollReveal from "scrollreveal";
 
 const Idea = () => {
@@ -86,7 +87,10 @@ const Idea = () => {
 
     return (
     <div className="flex items-center justify-center min-h-screen p-6">
-      <div className="bg-black/30 backdrop-blur-sm text-white p-8 rounded-xl shadow-lg max-w-lg w-full">
+      <div className="absolute top-4 right-4">
+        <LogoutButton />
+      </div>
+      <div className="bg-black/30 backdrop-blur-sm text-white p-8 rounded-xl shadow-lg max-w-lg w-full relative">
         <h2 className="text-2xl font-monocraft font-bold mb-2">
           {hasIdea ? "You already have an idea!" : "Share your startup idea"}
         </h2>
