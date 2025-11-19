@@ -122,6 +122,16 @@ const Arena = () => {
         Round {round} / {TOTAL_ROUNDS}
       </div>
 
+      {/* Back to Profile */}
+      <div className="absolute top-4 right-4">
+              <Button
+                label="Back to Profile"
+                actionType="navigate"
+                params={{ to: "/Profile" }}
+                onAction={(type, params) => navigate(params.to)}
+              />
+      </div>
+
       {/* Chat Feed */}
       <div className="flex-1 w-full max-w-3xl mx-auto space-y-6 mt-2 overflow-y-auto pb-32">
 
