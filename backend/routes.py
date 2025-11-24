@@ -53,6 +53,12 @@ def _append_message(debate_session, sender, text, round_number=None):
     db.session.add(message)
     db.session.commit()
 
+@routes.route('/welcome', methods=['POST'])
+@cross_origin(supports_credentials=True)
+def welcome():
+    session.clear()
+    return jsonify({"message": "A new session has started"})
+
 @routes.route('/signup', methods=['POST', 'OPTIONS'])
 @cross_origin(supports_credentials=True)
 def signup():
@@ -123,16 +129,20 @@ def login():
             print(f"Invalid password for user: {username}")  # Debug log
             return jsonify({"message": "Invalid username or password."}), 401
 
+        print(user.id, user.username, user.idea_name, user.idea)  # Debug log
         # Store user info in session
         session["user_id"] = user.id
         session["username"] = user.username
         session["idea_name"] = user.idea_name if user.idea_name else "" # Check if the user has an idea
+        session["idea"] = user.idea if user.idea else ""
         print(f"Successful login for user: {username}")  # Debug log
 
         return jsonify({
             "message": f"Welcome back, {user.username}!",
             "userId": user.id,
-            "username": user.username
+            "username": user.username,
+            "idea_name": session.get("idea_name"),
+            "idea": session.get("idea")
         }), 200
 
     except Exception as e:
@@ -221,7 +231,9 @@ def arena():
         difficulty = session.get("difficulty")
 
         if not idea_name or not idea:
+            print(idea_name, idea, mode, difficulty)
             return jsonify({"message": "No idea found for user."}), 400
+            
 
         # Initialize session storage for conversation if not already
         if "ai_refutes" not in session:

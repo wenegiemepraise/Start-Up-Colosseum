@@ -1,8 +1,13 @@
 import Button from "../components/Button";
 import { useNavigate } from 'react-router-dom';
+import axios from "axios";
+import { a } from "framer-motion/client";
 
 const Welcome = () => {
     const navigate = useNavigate();
+    const clearSession = () => {
+        axios.post("http://localhost:5000/welcome", {}, { withCredentials: true })
+    }
 
     return (
         <div className="flex items-center justify-center min-h-screen p-6">
@@ -18,7 +23,8 @@ const Welcome = () => {
                         label="Get Started"
                         actionType="navigate"
                         params={{ to: '/LoginSignUp' }}
-                        onAction={(type, params) => {
+                        onAction={async (type, params) => {
+                            await clearSession();
                             navigate(params.to);
                         }}
                     />
