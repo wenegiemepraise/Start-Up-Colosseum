@@ -39,7 +39,7 @@ const Debates = () => {
                     <div className="text-center text-white/70">Loading debates…</div>
                 ) : debates.length === 0 ? (
                     <div className="bg-white/5 rounded-2xl p-8 text-center text-white/70">
-                        No debates recorded yet. Start a new session from the Arena page.
+                        No debates recorded yet. Battle in the colosseum to populate this page!
                     </div>
                 ) : (
                     debates.map((debate) => (
